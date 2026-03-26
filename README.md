@@ -1,6 +1,6 @@
 # Neo GAS Bridge App
 
-A City of Zion qualification app that uses `appkit-adapters` to connect Neo N3 and Neo X wallets and prepare native bridge transfers for GAS.
+A City of Zion qualification app that uses `appkit-adapters` to connect Neo N3 and Neo X wallets and send native bridge transfers for GAS.
 
 ## What it does
 
@@ -10,7 +10,10 @@ A City of Zion qualification app that uses `appkit-adapters` to connect Neo N3 a
   - Neo N3 → Neo X
   - Neo X → Neo N3
 - Validates amount and destination address format
-- Opens the official native bridge flow with the prepared transfer intent
+- Sends bridge transactions directly from the app:
+  - Neo N3 → Neo X via the Neo bridge contract `depositNative`
+  - Neo X → Neo N3 via the Neo X bridge contract `withdrawNative`
+- Keeps the official bridge UI as a fallback path
 
 ## Why this app exists
 
@@ -22,6 +25,7 @@ This repository qualifies the `CityOfZion/appkit-adapters` skill with a concrete
 - Reown AppKit
 - `@cityofzion/appkit-neo3-adapter`
 - `@cityofzion/appkit-neox-adapter`
+- official/public bridge contract configuration recovered from Bane Labs repos and the production bridge frontend source map
 
 ## Local development
 
@@ -42,19 +46,43 @@ If no project ID is supplied, the app falls back to a demo placeholder value for
 
 Completed locally:
 
-- `npm exec tsc -b --pretty false`
+- `npx tsc -b --pretty false`
 - `npm run lint`
 
 Notes:
 
-- `npm run build` reached Vite bundling but failed in this host environment with a low-level `bus error (core dumped)`. The TypeScript compile stage completed successfully before that failure.
-- The app currently uses the official bridge UI for final execution after AppKit-powered wallet connection and transfer intent preparation. This keeps the user flow real while avoiding hard-coding bridge contract addresses that were not cleanly exposed in the public docs during this implementation pass.
+- `npm run build` still reaches Vite bundling and then fails in this host environment with a low-level `bus error (core dumped)`. TypeScript and lint both pass.
+- Bridge completion still depends on the official bridge relayer/finalization path after the user submits the source-chain transaction.
+- The Neo N3 path uses the AppKit Neo3 provider's wallet-backed `calculateFee` and `invokeFunction` methods.
+- The Neo X path uses the AppKit Wagmi session to read bridge config and submit `withdrawNative`.
+
+## Contract configuration used
+
+### Neo N3 bridge contracts
+Source: `bane-labs/bridge-neo-contracts`
+
+- Mainnet NeoXBridge: `0xbb19cfc864b73159277e1fd39694b3fd5fc613d2`
+- Testnet NeoXBridge: `0x2ba94444d43c9a084a5660982a9f95f43f07422e`
+
+### Neo X bridge contracts
+Source: `bane-labs/bridge-evm-contracts`
+
+- TokenBridge / native bridge proxy: `0x1212000000000000000000000000000000000004`
+- BridgeManagement: `0x1212000000000000000000000000000000000005`
+- MessageBridge: `0x1212000000000000000000000000000000000009`
+- ExecutionManager: `0x85776439bbE26A3B6F91baB0fb8Ef3fDc769f385`
 
 ## Bridge endpoints
 
 - Mainnet: `https://xbridge.neo.org/`
 - Testnet: `https://testnet.bridge.banelabs.org/`
 
-## Future enhancement
+## What still remains
 
-A direct contract-execution path can be added by wiring the Bane Labs bridge SDK and the official bridge contract configuration once the production contract addresses/config are sourced and verified.
+This app now sends the user-side source-chain transaction directly, but a few things are still outstanding before calling it production-grade:
+
+- end-to-end live transaction validation on both directions with funded wallets
+- stronger Neo N3 address validation than the current shape-based check
+- transaction receipt polling and richer bridge status tracking
+- clearer handling for wallets that expose different Neo3 provider response shapes
+- stable build verification in an environment that does not crash during Vite bundling
