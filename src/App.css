@@ -1,0 +1,125 @@
+.app-shell {
+  display: grid;
+  gap: 1.5rem;
+  padding: 2rem;
+}
+
+.hero-card,
+.panel {
+  background: rgba(12, 18, 32, 0.88);
+  border: 1px solid rgba(120, 145, 255, 0.2);
+  border-radius: 20px;
+  padding: 1.5rem;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+}
+
+.hero-card {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  align-items: flex-start;
+}
+
+.hero-actions {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 220px;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.78rem;
+  color: #8fb3ff;
+  margin-bottom: 0.75rem;
+}
+
+.hero-copy {
+  max-width: 60ch;
+  color: #cbd5e1;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.facts {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.facts div {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.facts dt {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #8fb3ff;
+}
+
+.facts dd {
+  margin: 0;
+  color: #e2e8f0;
+  word-break: break-all;
+}
+
+label {
+  display: grid;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+  color: #dbe4ff;
+}
+
+input,
+select,
+button {
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.9);
+  color: #f8fafc;
+  padding: 0.9rem 1rem;
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: linear-gradient(135deg, #4f46e5, #2563eb);
+  border: none;
+  font-weight: 600;
+}
+
+button.secondary {
+  background: linear-gradient(135deg, #0f766e, #0891b2);
+}
+
+button.ghost {
+  background: transparent;
+  border: 1px solid rgba(143, 179, 255, 0.35);
+}
+
+.error {
+  color: #fca5a5;
+}
+
+.hint,
+.status,
+.notes {
+  color: #cbd5e1;
+}
+
+.notes {
+  padding-left: 1.2rem;
+}
+
+@media (max-width: 900px) {
+  .hero-card,
+  .grid {
+    grid-template-columns: 1fr;
+    display: grid;
+  }
+}
